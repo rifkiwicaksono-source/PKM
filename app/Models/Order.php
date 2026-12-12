@@ -24,7 +24,7 @@ class Order extends Model
         'masuk' => ['next' => 'antre', 'label' => 'Masukkan ke antrean', 'roles' => ['owner', 'admin']],
         'antre' => ['next' => 'produksi', 'label' => 'Mulai produksi', 'roles' => ['owner', 'operator']],
         'produksi' => ['next' => 'selesai', 'label' => 'Tandai selesai', 'roles' => ['owner', 'operator']],
-        'selesai' => ['next' => 'diserahkan', 'label' => 'Serahkan ke pelanggan', 'roles' => ['owner', 'admin']],
+        'selesai' => ['next' => 'diserahkan', 'label' => 'Serahkan & kirim email', 'roles' => ['owner', 'admin']],
     ];
 
     /** Status yang masih membebani mesin. */

@@ -253,7 +253,7 @@
         </section>
     </div>
 
-    <div class="split">
+    <div class="split split-activity">
         <section class="card col-side" aria-labelledby="ap-h" style="gap: 0">
             <div class="card-head" style="margin-bottom: 4px">
                 <h2 id="ap-h" class="card-title">{{ $me->isOwner() ? 'Menunggu Persetujuan' : 'Pengajuan Saya' }}</h2>

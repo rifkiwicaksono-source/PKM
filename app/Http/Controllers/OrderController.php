@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderCompleted;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
@@ -11,6 +12,8 @@ use App\Services\QueueService;
 use App\Support\Fmt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
@@ -138,6 +141,29 @@ class OrderController extends Controller
         $msg = $order->code.' sekarang berstatus "'.$order->statusLabel().'"'
             .($order->status === 'antre' ? ', dijadwalkan '.Fmt::date($order->scheduled_date, 'l, j M') : '').'.';
 
+        if ($order->status === 'diserahkan') {
+            $order->load('customer');
+            $email = trim((string) $order->customer->email);
+
+            if ($email !== '') {
+                try {
+                    Mail::to($email)->send(new OrderCompleted($order));
+                    $msg .= ' Email pemberitahuan selesai telah dikirim ke '.$email.'.';
+                } catch (\Throwable $exception) {
+                    Log::error('Gagal mengirim email pesanan selesai', [
+                        'order_id' => $order->id,
+                        'order_code' => $order->code,
+                        'email' => $email,
+                        'error' => $exception->getMessage(),
+                    ]);
+                    $msg .= ' Pesanan diserahkan, tetapi email pemberitahuan gagal dikirim.';
+                    return back()->with('warning', $msg);
+                }
+            } else {
+                $msg .= ' Pelanggan tidak memiliki alamat email.';
+            }
+        }
+
         return back()->with('success', $msg);
     }
 
@@ -195,6 +221,7 @@ class OrderController extends Controller
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'new_customer_name' => ['nullable', 'string', 'max:150', 'required_without:customer_id'],
             'new_customer_phone' => ['nullable', 'string', 'max:30'],
+            'new_customer_email' => ['nullable', 'email', 'max:150'],
             'new_customer_type' => ['nullable', Rule::in(array_keys(Customer::TYPES))],
             'due_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],

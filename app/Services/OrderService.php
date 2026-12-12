@@ -167,6 +167,7 @@ class OrderService
         $customer = Customer::create([
             'name' => $data['new_customer_name'],
             'phone' => $data['new_customer_phone'] ?? null,
+            'email' => $data['new_customer_email'] ?? null,
             'type' => $data['new_customer_type'] ?? 'perorangan',
         ]);
         Audit::log('create', $customer, 'Menambah pelanggan '.$customer->name.' dari form pesanan');
