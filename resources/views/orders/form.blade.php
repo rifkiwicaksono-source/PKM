@@ -46,6 +46,11 @@
                         <input id="new_customer_phone" name="new_customer_phone" class="input" value="{{ old('new_customer_phone') }}" placeholder="08xx-xxxx-xxxx" inputmode="tel">
                     </div>
                     <div class="field">
+                        <label for="new_customer_email">Email</label>
+                        <input id="new_customer_email" name="new_customer_email" type="email" class="input @error('new_customer_email') is-invalid @enderror" value="{{ old('new_customer_email') }}" placeholder="nama@email.com">
+                        @error('new_customer_email')<div class="error">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="field">
                         <label for="new_customer_type">Jenis</label>
                         <select id="new_customer_type" name="new_customer_type" class="select">
                             @foreach (\App\Models\Customer::TYPES as $k => $l)<option value="{{ $k }}" @selected(old('new_customer_type') === $k)>{{ $l }}</option>@endforeach

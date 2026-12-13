@@ -172,6 +172,9 @@
                     <span style="min-width: 0">
                         <span style="display: block; font-weight: 800">{{ $order->customer->name }}</span>
                         <span class="small muted">{{ collect([$order->customer->contact_person, $order->customer->phone])->filter()->implode(' · ') ?: 'Tanpa kontak' }}</span>
+                        @if ($order->customer->email)
+                            <span class="small muted" style="display: block">{{ $order->customer->email }}</span>
+                        @endif
                     </span>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px">
